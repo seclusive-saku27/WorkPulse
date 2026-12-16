@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}AI Workload Advisor · WorkPulse{% endblock %}
+{% block content %}
+<h2>🤖 AI Workload Advisor</h2>
+<p class="muted">Recommendations generated from your team's active tasks, deadlines and workload.</p>
+<div class="card">
+{% for tip in tips %}<div class="alert-box">{{ tip }}</div>{% endfor %}
+</div>
+{% endblock %}

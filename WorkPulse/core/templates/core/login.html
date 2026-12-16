@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login · WorkPulse</title>
+<link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <h1>⚡ WorkPulse</h1>
+    <p class="muted">Sign in to your workspace</p>
+    {% if form.errors %}<div class="msg msg-error">Invalid username or password.</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label>Username</label>
+      <input class="form-control" type="text" name="username" required autofocus>
+      <label>Password</label>
+      <input class="form-control" type="password" name="password" required>
+      <button class="btn" style="width:100%" type="submit">Sign In</button>
+    </form>
+    <p class="muted" style="margin-top:16px;font-size:12px">Demo: run the generate_demo_data command, then sign in with any generated username (see console output) or your superuser.</p>
+  </div>
+</div>
+</body>
+</html>

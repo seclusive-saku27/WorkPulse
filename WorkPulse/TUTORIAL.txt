@@ -1,0 +1,102 @@
+WORKPULSE - WINDOWS SETUP TUTORIAL
+====================================
+
+STEP 1: INSTALL PYTHON
+-----------------------
+1. Go to https://www.python.org/downloads/
+2. Download the latest Python 3.11 or 3.12 installer for Windows.
+3. Run the installer. IMPORTANT: check the box "Add python.exe to PATH" before clicking Install Now.
+4. Verify installation: open Command Prompt (search "cmd" in Start menu) and type:
+     python --version
+   You should see something like "Python 3.11.x".
+
+STEP 2: EXTRACT THE PROJECT ZIP
+--------------------------------
+1. Right-click the downloaded WorkPulse.zip file.
+2. Select "Extract All..." and choose a folder, e.g. Desktop\WorkPulse.
+
+STEP 3: OPEN A TERMINAL IN THE PROJECT FOLDER
+-----------------------------------------------
+1. Open the extracted WorkPulse folder in File Explorer.
+2. Click the address bar, type "cmd" and press Enter. This opens Command Prompt already inside the folder.
+
+STEP 4: CREATE A VIRTUAL ENVIRONMENT
+--------------------------------------
+   python -m venv venv
+
+STEP 5: ACTIVATE THE VIRTUAL ENVIRONMENT
+-------------------------------------------
+   venv\Scripts\activate
+Your prompt should now start with "(venv)".
+
+STEP 6: INSTALL DEPENDENCIES
+-------------------------------
+   pip install -r requirements.txt
+
+STEP 7: CREATE DATABASE MIGRATIONS
+-------------------------------------
+   python manage.py makemigrations
+
+STEP 8: APPLY MIGRATIONS
+---------------------------
+   python manage.py migrate
+
+STEP 9: CREATE AN ADMIN (SUPERUSER) ACCOUNT
+-----------------------------------------------
+   python manage.py createsuperuser
+Follow the prompts to set a username, email (optional) and password.
+
+STEP 10 (OPTIONAL): GENERATE DEMO DATA
+------------------------------------------
+   python manage.py generate_demo_data
+This creates demo departments, managers, employees, projects, tasks, meetings,
+attendance, leave requests, tickets and announcements so you can explore the app
+immediately. Demo login accounts: admin/admin1234, manager1/demo1234, employee1/demo1234.
+
+STEP 11: RUN THE SERVER
+--------------------------
+   python manage.py runserver
+
+STEP 12: OPEN THE APP
+-------------------------
+Open your browser and go to:
+   http://127.0.0.1:8000/
+Log in with your superuser account or a demo account.
+
+Access Django Admin at:
+   http://127.0.0.1:8000/admin/
+
+TROUBLESHOOTING
+================
+
+"python is not recognized as an internal or external command"
+  -> Python was not added to PATH. Reinstall Python and check "Add python.exe to PATH",
+     or use "py" instead of "python" in every command above.
+
+"No module named django" / ModuleNotFoundError
+  -> Your virtual environment is not activated, or dependencies were not installed.
+     Run: venv\Scripts\activate  then  pip install -r requirements.txt
+
+Virtual environment will not activate / "running scripts is disabled on this system"
+  -> Open PowerShell as Administrator and run:
+       Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+     Then try activating again, or use Command Prompt (cmd.exe) instead of PowerShell.
+
+Migration errors ("no such table", "column does not exist")
+  -> Delete db.sqlite3 and the core/migrations folder (except __init__.py), then run:
+       python manage.py makemigrations
+       python manage.py migrate
+     again.
+
+Port already in use
+  -> Run the server on a different port:
+       python manage.py runserver 8080
+     Then open http://127.0.0.1:8080/
+
+Static files (CSS) not loading
+  -> Make sure DEBUG = True in workpulse/settings.py (already set by default) and that
+     you are running the server with "python manage.py runserver", not a production server.
+
+scikit-learn / numpy / pandas install errors
+  -> Upgrade pip first: python -m pip install --upgrade pip
+     Then re-run: pip install -r requirements.txt

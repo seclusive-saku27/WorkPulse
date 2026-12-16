@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Meetings · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between" style="margin-bottom:16px">
+  <h2 style="margin:0">Meetings</h2>
+  <a href="{% url 'meeting_create' %}" class="btn">+ Schedule Meeting</a>
+</div>
+<div class="card">
+<table>
+<thead><tr><th>Title</th><th>Date/Time</th><th>Participants</th></tr></thead>
+<tbody>
+{% for m in meetings %}
+<tr><td><a href="{{ m.get_absolute_url }}">{{ m.title }}</a></td><td>{{ m.date_time|date:"M d, Y H:i" }}</td><td>{{ m.participants.count }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No meetings scheduled.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

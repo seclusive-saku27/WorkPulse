@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}{{ ticket.subject }} · WorkPulse{% endblock %}
+{% block content %}
+<h2>{{ ticket.subject }}</h2>
+<div class="grid grid-2" style="align-items:start">
+  <div class="card">
+    <p>{{ ticket.description }}</p>
+    <table>
+      <tr><th>Category</th><td>{{ ticket.get_category_display }}</td></tr>
+      <tr><th>Priority</th><td><span class="badge badge-{{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</span></td></tr>
+      <tr><th>Status</th><td><span class="badge badge-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span></td></tr>
+      <tr><th>Requested By</th><td>{{ ticket.created_by.username }}</td></tr>
+      <tr><th>Assigned Department</th><td>{{ ticket.assigned_department|default:"—" }}</td></tr>
+      <tr><th>Assigned To</th><td>{{ ticket.assigned_user|default:"—" }}</td></tr>
+      <tr><th>Resolution</th><td>{{ ticket.resolution|default:"—" }}</td></tr>
+    </table>
+  </div>
+  {% if is_mgr %}
+  <div class="card">
+    <div class="section-title">Update Ticket</div>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}<label>{{ field.label }}</label>{{ field }}{% endfor %}
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

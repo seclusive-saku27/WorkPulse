@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}{{ meeting.title }} · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between">
+  <h2 style="margin:0">{{ meeting.title }}</h2>
+  <a href="{% url 'meeting_edit' meeting.pk %}" class="btn btn-outline btn-sm">Edit</a>
+</div>
+<div class="card" style="margin-top:12px">
+  <p><strong>When:</strong> {{ meeting.date_time|date:"M d, Y H:i" }}</p>
+  {% if meeting.link %}<p><strong>Link:</strong> <a href="{{ meeting.link }}" target="_blank">{{ meeting.link }}</a></p>{% endif %}
+  <p><strong>Agenda:</strong> {{ meeting.agenda|default:"—" }}</p>
+  <p><strong>Notes:</strong> {{ meeting.notes|default:"—" }}</p>
+  <p><strong>Action Items:</strong> {{ meeting.action_items|default:"—" }}</p>
+  <div class="tag-list">{% for p in meeting.participants.all %}<span class="badge badge-medium">{{ p.get_full_name|default:p.username }}</span>{% endfor %}</div>
+</div>
+{% endblock %}

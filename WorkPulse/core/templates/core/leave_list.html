@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Leave · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between" style="margin-bottom:16px">
+  <h2 style="margin:0">Leave Requests</h2>
+  <a href="{% url 'leave_create' %}" class="btn">+ Request Leave</a>
+</div>
+<div class="card">
+<table>
+<thead><tr>{% if is_mgr %}<th>Employee</th>{% endif %}<th>Type</th><th>Dates</th><th>Days</th><th>Status</th>{% if is_mgr %}<th>Actions</th>{% endif %}</tr></thead>
+<tbody>
+{% for l in leaves %}
+<tr>
+  {% if is_mgr %}<td>{{ l.employee.get_full_name|default:l.employee.username }}</td>{% endif %}
+  <td>{{ l.get_leave_type_display }}</td>
+  <td>{{ l.start_date }} → {{ l.end_date }}</td>
+  <td>{{ l.days }}</td>
+  <td><span class="badge badge-{{ l.status|lower }}">{{ l.get_status_display }}</span></td>
+  {% if is_mgr %}<td>
+    {% if l.status == "PENDING" %}
+      <a class="btn btn-sm btn-success" href="{% url 'leave_action' l.pk 'approve' %}">Approve</a>
+      <a class="btn btn-sm btn-danger" href="{% url 'leave_action' l.pk 'reject' %}">Reject</a>
+    {% endif %}
+  </td>{% endif %}
+</tr>
+{% empty %}<tr><td colspan="6" class="muted">No leave requests.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

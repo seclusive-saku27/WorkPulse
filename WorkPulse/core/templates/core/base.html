@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}WorkPulse{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">⚡ WorkPulse</div>
+    <nav>
+      <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">📊 Dashboard</a>
+      <a href="{% url 'task_list' %}" class="{% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">✅ Tasks</a>
+      <a href="{% url 'project_list' %}" class="{% if request.resolver_match.url_name == 'project_list' %}active{% endif %}">📁 Projects</a>
+      <a href="{% url 'meeting_list' %}" class="{% if request.resolver_match.url_name == 'meeting_list' %}active{% endif %}">🗓️ Meetings</a>
+      <a href="{% url 'attendance' %}" class="{% if request.resolver_match.url_name == 'attendance' %}active{% endif %}">🕒 Attendance</a>
+      <a href="{% url 'leave_list' %}" class="{% if request.resolver_match.url_name == 'leave_list' %}active{% endif %}">🌴 Leave</a>
+      <a href="{% url 'ticket_list' %}" class="{% if request.resolver_match.url_name == 'ticket_list' %}active{% endif %}">🎫 Help Desk</a>
+      <a href="{% url 'announcement_list' %}" class="{% if request.resolver_match.url_name == 'announcement_list' %}active{% endif %}">📢 Announcements</a>
+      <a href="{% url 'analytics' %}" class="{% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">📈 Analytics</a>
+      {% if request.user.profile.is_manager %}
+      <a href="{% url 'workload_advisor' %}" class="{% if request.resolver_match.url_name == 'workload_advisor' %}active{% endif %}">🤖 AI Advisor</a>
+      {% endif %}
+      <a href="/admin/">⚙️ Django Admin</a>
+    </nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div></div>
+      <div class="flex gap">
+        <a href="{% url 'notification_list' %}">🔔{% if unread_notifications %}<span class="notif-dot">{{ unread_notifications }}</span>{% endif %}</a>
+        <a href="{% url 'profile' %}">{{ request.user.get_full_name|default:request.user.username }}</a>
+        <span class="role-badge">{{ request.user.profile.role }}</span>
+        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+      </div>
+    </div>
+    <div class="content">
+      {% if messages %}
+        {% for m in messages %}<div class="msg msg-{{ m.tags }}">{{ m }}</div>{% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

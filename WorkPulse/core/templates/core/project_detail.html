@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}{{ project.name }} · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between">
+  <h2 style="margin:0">{{ project.name }}</h2>
+  {% if request.user.profile.is_manager %}<a href="{% url 'project_edit' project.pk %}" class="btn btn-outline btn-sm">Edit</a>{% endif %}
+</div>
+<div class="card" style="margin-top:12px">
+  <p>{{ project.description }}</p>
+  <div class="grid grid-4">
+    <div><div class="muted">Manager</div>{{ project.manager }}</div>
+    <div><div class="muted">Status</div><span class="badge badge-{{ project.status|lower }}">{{ project.get_status_display }}</span></div>
+    <div><div class="muted">Dates</div>{{ project.start_date }} → {{ project.end_date|default:"—" }}</div>
+    <div><div class="muted">Progress</div>{{ project.progress }}%</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="section-title">Tasks</div>
+    <table>
+      <tr><th>Title</th><th>Assignee</th><th>Status</th></tr>
+      {% for t in tasks %}<tr><td><a href="{{ t.get_absolute_url }}">{{ t.title }}</a></td><td>{{ t.assigned_to|default:"—" }}</td><td><span class="badge badge-{{ t.status|lower }}">{{ t.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="3" class="muted">No tasks yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <div class="section-title">Members</div>
+    <div class="tag-list">{% for m in members %}<span class="badge badge-medium">{{ m.get_full_name|default:m.username }}</span>{% empty %}<span class="muted">No members yet.</span>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

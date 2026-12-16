@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard · WorkPulse{% endblock %}
+{% block content %}
+<h2 style="margin-top:0">Welcome, {{ request.user.first_name|default:request.user.username }} 👋</h2>
+
+<div class="grid grid-4">
+  <div class="card stat-card"><div class="label">Total Tasks</div><div class="value">{{ total_tasks }}</div></div>
+  <div class="card stat-card"><div class="label">Completed</div><div class="value" style="color:var(--success)">{{ completed_tasks }}</div></div>
+  <div class="card stat-card"><div class="label">Pending</div><div class="value" style="color:var(--warning)">{{ pending_tasks }}</div></div>
+  <div class="card stat-card"><div class="label">Overdue</div><div class="value" style="color:var(--danger)">{{ overdue_tasks }}</div></div>
+</div>
+
+<div class="grid grid-3" style="margin-top:16px">
+  <div class="card stat-card"><div class="label">Upcoming Meetings</div><div class="value">{{ upcoming_meetings|length }}</div></div>
+  <div class="card stat-card"><div class="label">Open Tickets</div><div class="value">{{ open_tickets }}</div></div>
+  <div class="card stat-card"><div class="label">Workload</div><div class="value">{{ workload_label }}</div>
+    <div class="progress-bar"><div style="width:{{ workload_pct }}%"></div></div>
+  </div>
+</div>
+
+{% if is_mgr %}
+<div class="card" style="margin-top:16px">
+  <div class="section-title">Team Overview</div>
+  <div class="grid grid-4">
+    <div><div class="muted">Team Size</div><div class="value">{{ team_size }}</div></div>
+    <div><div class="muted">Team Tasks</div><div class="value">{{ team_tasks_total }}</div></div>
+    <div><div class="muted">Team Pending</div><div class="value">{{ team_tasks_pending }}</div></div>
+    <div><div class="muted">Pending Leaves</div><div class="value">{{ pending_leaves }}</div></div>
+  </div>
+</div>
+{% if advisor_tips %}
+<div class="card" style="margin-top:16px">
+  <div class="section-title">🤖 AI Workload Advisor</div>
+  {% for tip in advisor_tips %}<div class="alert-box">{{ tip }}</div>{% endfor %}
+  <a href="{% url 'workload_advisor' %}" class="btn btn-sm btn-outline">View full advisor</a>
+</div>
+{% endif %}
+{% endif %}
+
+{% if risk_alerts %}
+<div class="card" style="margin-top:16px">
+  <div class="section-title">⚠️ AI Task Risk Alerts</div>
+  {% for a in risk_alerts %}
+    <div class="alert-box">"{{ a.task.title }}" is <strong>{{ a.label }}</strong> — on-time probability {{ a.prob|floatformat:0 }}0%.
+      <a href="{{ a.task.get_absolute_url }}">View task</a></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid grid-2" style="margin-top:16px">
+  <div class="card">
+    <div class="section-title">Upcoming Meetings</div>
+    {% for m in upcoming_meetings %}
+      <div class="flex between" style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <a href="{{ m.get_absolute_url }}">{{ m.title }}</a><span class="muted">{{ m.date_time|date:"M d, H:i" }}</span>
+      </div>
+    {% empty %}<p class="muted">No upcoming meetings.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="section-title">Latest Announcements</div>
+    {% for a in announcements %}
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <strong>{{ a.title }}</strong><div class="muted" style="font-size:12px">{{ a.created_at|date:"M d, Y" }}</div>
+      </div>
+    {% empty %}<p class="muted">No announcements yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

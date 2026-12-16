@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block title %}Tasks · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between" style="margin-bottom:16px">
+  <h2 style="margin:0">Tasks</h2>
+  <a href="{% url 'task_create' %}" class="btn">+ New Task</a>
+</div>
+
+<form method="get" class="filters">
+  <input type="text" name="q" placeholder="Search tasks..." value="{{ request.GET.q }}">
+  <select name="status"><option value="">All Status</option>
+    {% for v,l in status_choices %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <select name="priority"><option value="">All Priority</option>
+    {% for v,l in priority_choices %}<option value="{{ v }}" {% if request.GET.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-sm" type="submit">Filter</button>
+</form>
+
+<div class="card">
+<table>
+<thead><tr><th>Title</th><th>Project</th><th>Assigned To</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead>
+<tbody>
+{% for t in tasks %}
+<tr>
+  <td><a href="{{ t.get_absolute_url }}">{{ t.title }}</a></td>
+  <td>{{ t.project|default:"—" }}</td>
+  <td>{{ t.assigned_to.get_full_name|default:t.assigned_to.username|default:"Unassigned" }}</td>
+  <td><span class="badge badge-{{ t.priority|lower }}">{{ t.get_priority_display }}</span></td>
+  <td><span class="badge badge-{{ t.status|lower }}">{{ t.get_status_display }}</span></td>
+  <td {% if t.is_overdue %}style="color:var(--danger)"{% endif %}>{{ t.due_date|default:"—" }}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="muted">No tasks found.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

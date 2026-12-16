@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Notifications · WorkPulse{% endblock %}
+{% block content %}
+<h2>Notifications</h2>
+<div class="card">
+{% for n in notifications %}
+<div class="comment">
+  <span class="badge badge-medium">{{ n.type }}</span>
+  {% if n.link %}<a href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}
+  <div class="muted" style="font-size:11px">{{ n.created_at|date:"M d, Y H:i" }}</div>
+</div>
+{% empty %}<p class="muted">No notifications yet.</p>{% endfor %}
+</div>
+{% endblock %}

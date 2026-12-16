@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}Help Desk · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between" style="margin-bottom:16px">
+  <h2 style="margin:0">Help Desk Tickets</h2>
+  <a href="{% url 'ticket_create' %}" class="btn">+ New Ticket</a>
+</div>
+<form method="get" class="filters">
+  <select name="status" onchange="this.form.submit()"><option value="">All Status</option>
+    {% for v,l in status_choices %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+</form>
+<div class="card">
+<table>
+<thead><tr><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th>{% if is_mgr %}<th>Requester</th>{% endif %}</tr></thead>
+<tbody>
+{% for t in tickets %}
+<tr>
+  <td><a href="{{ t.get_absolute_url }}">{{ t.subject }}</a></td>
+  <td>{{ t.get_category_display }}</td>
+  <td><span class="badge badge-{{ t.priority|lower }}">{{ t.get_priority_display }}</span></td>
+  <td><span class="badge badge-{{ t.status|lower }}">{{ t.get_status_display }}</span></td>
+  {% if is_mgr %}<td>{{ t.created_by.username }}</td>{% endif %}
+</tr>
+{% empty %}<tr><td colspan="5" class="muted">No tickets found.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

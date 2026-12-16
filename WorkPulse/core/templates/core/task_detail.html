@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block title %}{{ task.title }} · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between">
+  <h2 style="margin:0">{{ task.title }}</h2>
+  <a href="{% url 'task_edit' task.pk %}" class="btn btn-outline btn-sm">Edit</a>
+</div>
+
+<div class="grid grid-2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <p>{{ task.description|default:"No description." }}</p>
+    <table>
+      <tr><th>Project</th><td>{{ task.project|default:"—" }}</td></tr>
+      <tr><th>Assigned To</th><td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"Unassigned" }}</td></tr>
+      <tr><th>Priority</th><td><span class="badge badge-{{ task.priority|lower }}">{{ task.get_priority_display }}</span></td></tr>
+      <tr><th>Estimated / Actual Hours</th><td>{{ task.estimated_hours }}h / {{ task.actual_hours }}h</td></tr>
+      <tr><th>Due Date</th><td>{{ task.due_date|default:"—" }}</td></tr>
+      <tr><th>Created</th><td>{{ task.created_at|date:"M d, Y H:i" }}</td></tr>
+      <tr><th>Updated</th><td>{{ task.updated_at|date:"M d, Y H:i" }}</td></tr>
+    </table>
+
+    <form method="post" style="margin-top:14px">
+      {% csrf_token %}
+      <label>Update Status</label>
+      <select name="status" class="form-control" style="width:auto;display:inline-block">
+        {% for v,l in task.STATUS_CHOICES %}<option value="{{ v }}" {% if task.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm" type="submit">Update</button>
+    </form>
+
+    <h4>History</h4>
+    {% for h in history %}
+      <div class="comment">{{ h.changed_by }} changed {{ h.field }} from <strong>{{ h.old_value }}</strong> to <strong>{{ h.new_value }}</strong> — {{ h.changed_at|date:"M d, H:i" }}</div>
+    {% empty %}<p class="muted">No history yet.</p>{% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="section-title">🤖 AI Risk Prediction</div>
+    <div class="alert-box" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe">
+      <strong>{{ risk_label }}</strong> — On-time probability: {{ risk_prob|floatformat:2 }}
+    </div>
+
+    <div class="section-title" style="margin-top:16px">Comments</div>
+    {% for c in comments %}
+      <div class="comment"><strong>{{ c.user.username }}</strong>: {{ c.text }}<div class="muted" style="font-size:11px">{{ c.created_at|date:"M d, H:i" }}</div></div>
+    {% empty %}<p class="muted">No comments yet.</p>{% endfor %}
+    <form method="post" style="margin-top:10px">
+      {% csrf_token %}
+      {{ comment_form.text }}
+      <button class="btn btn-sm" type="submit" name="add_comment">Add Comment</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

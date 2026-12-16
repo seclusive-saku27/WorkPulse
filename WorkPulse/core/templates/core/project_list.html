@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Projects · WorkPulse{% endblock %}
+{% block content %}
+<div class="flex between" style="margin-bottom:16px">
+  <h2 style="margin:0">Projects</h2>
+  {% if request.user.profile.is_manager %}<a href="{% url 'project_create' %}" class="btn">+ New Project</a>{% endif %}
+</div>
+<div class="grid grid-3">
+{% for p in projects %}
+  <a href="{{ p.get_absolute_url }}" class="card">
+    <div class="flex between"><strong>{{ p.name }}</strong><span class="badge badge-{{ p.status|lower }}">{{ p.get_status_display }}</span></div>
+    <p class="muted" style="font-size:12px">{{ p.description|truncatewords:15 }}</p>
+    <div class="progress-bar"><div style="width:{{ p.progress }}%"></div></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">{{ p.progress }}% · {{ p.task_count }} tasks</div>
+  </a>
+{% empty %}<p class="muted">No projects yet.</p>{% endfor %}
+</div>
+{% endblock %}
